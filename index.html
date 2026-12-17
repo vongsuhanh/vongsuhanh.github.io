@@ -4015,13 +4015,21 @@
             let idx = 0;
 
             function tryLoad() {
-                if (idx >= list.length) return;
+                if (idx >= list.length) {
+                    console.error("❌ Không tải được bất kỳ file nhạc nào cho:", key, list);
+                    bgmPlaying = false;
+                    updateBgmPill();
+                    return;
+                }
                 bgmAudio.src = list[idx];
+                bgmAudio.currentTime = 0;
                 bgmAudio.volume = vol;
+                bgmAudio.load();
                 bgmAudio.play().then(() => {
                     bgmPlaying = true;
                     updateBgmPill();
-                }).catch(() => {
+                }).catch((err) => {
+                    console.warn("Thử file tiếp theo do lỗi:", list[idx], err.message);
                     idx++;
                     tryLoad();
                 });
